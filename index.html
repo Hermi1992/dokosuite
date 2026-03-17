@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DokoSuite — Meistere das Spiel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink:      #07080d;
+  --ink2:     #0e1018;
+  --ink3:     #161820;
+  --gold:     #c9a84c;
+  --gold2:    #e8c97a;
+  --gold-dim: rgba(201,168,76,0.18);
+  --felt:     #0a1f10;
+  --emerald:  #1a4a28;
+  --cream:    #f5f0e8;
+  --muted:    rgba(245,240,232,0.5);
+  --faint:    rgba(245,240,232,0.15);
+  --border:   rgba(201,168,76,0.22);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ── Noise overlay ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9999;
+  opacity: 0.55;
+}
+
+/* ── Nav ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 20px 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(to bottom, rgba(7,8,13,0.95) 0%, transparent 100%);
+  backdrop-filter: blur(2px);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem; font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--gold2);
+  text-decoration: none;
+}
+.nav-links { display: flex; gap: 36px; }
+.nav-links a {
+  font-size: 0.82rem; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); text-decoration: none;
+  transition: color 0.3s;
+}
+.nav-links a:hover { color: var(--gold2); }
+
+/* ── Hero ── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 120px 60px 80px;
+  gap: 60px;
+}
+
+/* felt table radial glow */
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 65% 60%, rgba(10,31,16,0.9) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 80% at 20% 30%, rgba(201,168,76,0.06) 0%, transparent 60%);
+  z-index: 0;
+}
+
+.hero-text { position: relative; z-index: 2; }
+
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 0.72rem; font-weight: 500;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 28px;
+}
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: ''; display: block;
+  width: 28px; height: 1px;
+  background: var(--gold);
+  opacity: 0.6;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 6vw, 5.2rem);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  margin-bottom: 28px;
+}
+.hero h1 em {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 50%, #f0dca0 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 1.05rem; font-weight: 300;
+  color: var(--muted);
+  max-width: 440px;
+  margin-bottom: 44px;
+  line-height: 1.75;
+}
+
+.hero-cta {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  align-items: center;
+}
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 15px 36px;
+  background: linear-gradient(135deg, #b8903e 0%, var(--gold2) 100%);
+  color: #0a0800;
+  font-size: 0.88rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  border: none; border-radius: 4px;
+  cursor: pointer; text-decoration: none;
+  transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 0 30px rgba(201,168,76,0.25);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 40px rgba(201,168,76,0.4);
+}
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px;
+  background: transparent;
+  color: var(--cream);
+  font-size: 0.88rem; font-weight: 400;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer; text-decoration: none;
+  transition: all 0.3s;
+}
+.btn-ghost:hover {
+  background: var(--gold-dim);
+  border-color: rgba(201,168,76,0.5);
+}
+
+/* ── Hero Card Stack ── */
+.hero-visual {
+  position: relative; z-index: 2;
+  display: flex; justify-content: center; align-items: center;
+  height: 520px;
+}
+
+.card-stack {
+  position: relative;
+  width: 220px; height: 330px;
+}
+
+.playing-card {
+  position: absolute;
+  width: 160px; height: 240px;
+  border-radius: 12px;
+  border: 1px solid rgba(201,168,76,0.3);
+  box-shadow:
+    0 20px 60px rgba(0,0,0,0.7),
+    0 0 0 1px rgba(255,255,255,0.04) inset;
+  display: flex; flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  transition: transform 0.8s cubic-bezier(0.4,0,0.2,1);
+  cursor: default;
+  user-select: none;
+}
+
+.playing-card:nth-child(1) {
+  background: linear-gradient(145deg, #1a1f2e 0%, #0f1219 100%);
+  transform: rotate(-18deg) translate(-60px, 30px);
+  animation: floatCard1 6s ease-in-out infinite;
+}
+.playing-card:nth-child(2) {
+  background: linear-gradient(145deg, #1d2035 0%, #111420 100%);
+  transform: rotate(-6deg) translate(0px, 10px);
+  animation: floatCard2 7s ease-in-out infinite;
+}
+.playing-card:nth-child(3) {
+  background: linear-gradient(145deg, #1a2a1c 0%, #0d1710 100%);
+  transform: rotate(10deg) translate(60px, 30px);
+  animation: floatCard3 5.5s ease-in-out infinite;
+}
+.playing-card:nth-child(4) {
+  background: linear-gradient(145deg, #201a15 0%, #120e0a 100%);
+  transform: rotate(24deg) translate(110px, 70px);
+  animation: floatCard4 8s ease-in-out infinite;
+}
+
+@keyframes floatCard1 {
+  0%,100% { transform: rotate(-18deg) translate(-60px, 30px); }
+  50%      { transform: rotate(-16deg) translate(-60px, 18px); }
+}
+@keyframes floatCard2 {
+  0%,100% { transform: rotate(-6deg) translate(0px, 10px); }
+  50%      { transform: rotate(-4deg) translate(0px, -4px); }
+}
+@keyframes floatCard3 {
+  0%,100% { transform: rotate(10deg) translate(60px, 30px); }
+  50%      { transform: rotate(12deg) translate(60px, 16px); }
+}
+@keyframes floatCard4 {
+  0%,100% { transform: rotate(24deg) translate(110px, 70px); }
+  50%      { transform: rotate(22deg) translate(110px, 58px); }
+}
+
+.card-suit {
+  font-size: 2rem; line-height: 1;
+}
+.card-rank {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8rem; font-weight: 900;
+  line-height: 1; text-align: center;
+  opacity: 0.9;
+}
+.card-suit-bottom { transform: rotate(180deg); }
+
+.card-1 .card-suit  { color: #c0392b; }
+.card-1 .card-rank  { color: #e74c3c; }
+.card-2 .card-suit  { color: var(--cream); }
+.card-2 .card-rank  { color: rgba(245,240,232,0.9); }
+.card-3 .card-suit  { color: #c0392b; }
+.card-3 .card-rank  { color: #e74c3c; }
+.card-4 .card-suit  { color: var(--gold2); }
+.card-4 .card-rank  { color: var(--gold); }
+
+/* decorative circuit lines on cards */
+.playing-card::after {
+  content: '';
+  position: absolute; inset: 8px;
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+/* ambient glow behind cards */
+.hero-visual::before {
+  content: '';
+  position: absolute;
+  width: 350px; height: 350px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(10,31,16,0.8) 0%, rgba(201,168,76,0.06) 60%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ── Divider ── */
+.divider {
+  display: flex; align-items: center; gap: 24px;
+  padding: 0 60px;
+  margin: 20px 0 80px;
+  opacity: 0.4;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold));
+}
+.divider::after {
+  background: linear-gradient(to left, transparent, var(--gold));
+}
+.divider-sym {
+  color: var(--gold);
+  font-size: 1.1rem;
+  letter-spacing: 0.3em;
+}
+
+/* ── Features Section ── */
+.features {
+  padding: 0 60px 120px;
+}
+.section-label {
+  font-size: 0.7rem; font-weight: 500;
+  letter-spacing: 0.26em; text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 12px;
+}
+.section-label::before {
+  content: ''; width: 20px; height: 1px;
+  background: var(--gold); opacity: 0.7;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 70px;
+  max-width: 520px;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.feature-card {
+  padding: 52px 44px;
+  background: var(--ink2);
+  position: relative;
+  overflow: hidden;
+  transition: background 0.4s;
+}
+.feature-card:hover { background: var(--ink3); }
+
+.feature-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.feature-card:hover::before { opacity: 1; }
+
+.feature-icon {
+  font-size: 2.6rem;
+  margin-bottom: 24px;
+  display: block;
+  line-height: 1;
+  filter: drop-shadow(0 0 12px rgba(201,168,76,0.3));
+}
+.feature-num {
+  position: absolute; top: 44px; right: 44px;
+  font-family: 'Playfair Display', serif;
+  font-size: 4rem; font-weight: 900;
+  color: rgba(201,168,76,0.07);
+  line-height: 1;
+  pointer-events: none;
+}
+.feature-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.35rem; font-weight: 700;
+  margin-bottom: 14px;
+  color: var(--cream);
+}
+.feature-desc {
+  font-size: 0.9rem; font-weight: 300;
+  color: var(--muted);
+  line-height: 1.75;
+}
+
+.feature-tags {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-top: 24px;
+}
+.tag {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 0.7rem; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--gold);
+  background: var(--gold-dim);
+}
+
+/* ── Deep Dive / Tool Details ── */
+.tools {
+  padding: 100px 60px;
+  background: var(--felt);
+  position: relative;
+  overflow: hidden;
+}
+.tools::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(255,255,255,0.018) 50px),
+    repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(255,255,255,0.018) 50px);
+}
+.tools::after {
+  content: '';
+  position: absolute; top: -100px; right: -100px;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,168,76,0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.tools-header {
+  position: relative; z-index: 1;
+  margin-bottom: 70px;
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: end; gap: 40px;
+}
+.tools-header p {
+  font-size: 1rem; font-weight: 300;
+  color: var(--muted); max-width: 440px;
+  line-height: 1.8;
+}
+
+.tools-grid {
+  position: relative; z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.tool-card {
+  background: rgba(7,8,13,0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 50px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), border-color 0.4s;
+}
+.tool-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(201,168,76,0.45);
+}
+.tool-card.featured {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 50px; align-items: center;
+}
+
+.tool-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 14px;
+  background: var(--gold-dim);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-size: 0.68rem; font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 24px;
+}
+.tool-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.9rem; font-weight: 700;
+  margin-bottom: 18px;
+  line-height: 1.2;
+}
+.tool-desc {
+  font-size: 0.93rem; font-weight: 300;
+  color: var(--muted); line-height: 1.8;
+  margin-bottom: 28px;
+}
+
+.tool-features {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.tool-features li {
+  display: flex; align-items: flex-start; gap: 12px;
+  font-size: 0.88rem; font-weight: 300;
+  color: rgba(245,240,232,0.7);
+}
+.tool-features li::before {
+  content: '✦';
+  color: var(--gold);
+  font-size: 0.55rem;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+/* tool visual placeholder */
+.tool-visual {
+  display: flex; align-items: center; justify-content: center;
+  height: 100%; min-height: 200px;
+  position: relative;
+}
+
+/* mini card grid for Karteneditor visual */
+.mini-hand {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.mini-card {
+  width: 38px; height: 56px;
+  border-radius: 5px;
+  border: 1px solid rgba(201,168,76,0.2);
+  display: flex; flex-direction: column;
+  justify-content: space-between;
+  padding: 5px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  background: linear-gradient(145deg, #1a1f2e, #0d1018);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  animation: cardPulse 3s ease-in-out infinite;
+}
+.mini-card:nth-child(even) { animation-delay: 0.4s; }
+.mini-card:nth-child(3n)   { animation-delay: 0.8s; }
+.r { color: #e74c3c; }
+.b { color: var(--cream); }
+.g { color: var(--gold2); }
+
+@keyframes cardPulse {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
+/* stich visual */
+.stich-visual {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 5px;
+}
+.stich-cell {
+  width: 34px; height: 50px;
+  border-radius: 4px;
+  border: 1px solid rgba(201,168,76,0.15);
+  background: linear-gradient(145deg, #151c1d, #0a1010);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+}
+
+/* animation visual */
+.anim-visual {
+  position: relative;
+  width: 180px; height: 180px;
+}
+.player-dot {
+  position: absolute;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(201,168,76,0.08);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.55rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--gold);
+}
+.player-dot.north { top: 0; left: 50%; transform: translateX(-50%); }
+.player-dot.south { bottom: 0; left: 50%; transform: translateX(-50%); }
+.player-dot.west  { left: 0; top: 50%; transform: translateY(-50%); }
+.player-dot.east  { right: 0; top: 50%; transform: translateY(-50%); }
+
+.center-table {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 70px; height: 70px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: radial-gradient(circle, var(--felt) 0%, rgba(10,31,16,0.5) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+}
+.connector {
+  position: absolute;
+  background: linear-gradient(90deg, transparent, rgba(201,168,76,0.3), transparent);
+  height: 1px;
+}
+.conn-h { top: 50%; left: 0; right: 0; }
+.conn-v { left: 50%; top: 0; bottom: 0; width: 1px; height: 100%;
+  background: linear-gradient(180deg, transparent, rgba(201,168,76,0.3), transparent); }
+
+/* ── Constraints Showcase ── */
+.constraints-section {
+  padding: 100px 60px;
+  background: var(--ink);
+  position: relative; overflow: hidden;
+}
+.constraints-section::before {
+  content: '';
+  position: absolute; bottom: -150px; left: -150px;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(26,74,40,0.4) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.constraints-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  position: relative; z-index: 1;
+}
+
+.constraint-ui {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 32px;
+  font-size: 0.82rem;
+}
+.cui-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.95rem; font-weight: 700;
+  color: var(--gold2);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.cui-row {
+  display: grid; grid-template-columns: 1fr 80px 80px;
+  gap: 10px; align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  color: var(--muted);
+}
+.cui-row:last-child { border: none; }
+.cui-row span:first-child { color: var(--cream); font-weight: 400; }
+.cui-val {
+  background: var(--ink3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 4px 10px;
+  text-align: center;
+  color: var(--gold2);
+  font-weight: 600;
+  font-family: 'Playfair Display', serif;
+}
+
+.seed-bar {
+  margin-top: 20px;
+  padding: 12px 16px;
+  background: rgba(201,168,76,0.06);
+  border: 1px solid rgba(201,168,76,0.15);
+  border-radius: 3px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.seed-bar span:first-child { color: var(--muted); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.seed-bar span:last-child  { color: var(--gold); font-family: monospace; font-size: 0.85rem; }
+
+/* ── Stats Strip ── */
+.stats {
+  padding: 70px 60px;
+  background: var(--ink2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+}
+.stat-item {
+  padding: 10px 40px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border: none; }
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem; font-weight: 900;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1; margin-bottom: 8px;
+  display: block;
+}
+.stat-label {
+  font-size: 0.78rem; font-weight: 400;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── Testimonial / Quote ── */
+.quote-section {
+  padding: 120px 60px;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.quote-section::before {
+  content: '❝';
+  position: absolute; top: 40px; left: 50%; transform: translateX(-50%);
+  font-family: 'Playfair Display', serif;
+  font-size: 15rem; font-weight: 900;
+  color: rgba(201,168,76,0.04);
+  line-height: 1; pointer-events: none;
+  z-index: 0;
+}
+blockquote {
+  position: relative; z-index: 1;
+  max-width: 700px; margin: 0 auto;
+}
+blockquote p {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--cream);
+  margin-bottom: 30px;
+}
+blockquote cite {
+  font-size: 0.78rem; font-weight: 500;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ── CTA Section ── */
+.cta-section {
+  padding: 120px 60px;
+  background: var(--felt);
+  position: relative; overflow: hidden;
+  text-align: center;
+}
+.cta-section::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 50%, rgba(201,168,76,0.06) 0%, transparent 70%);
+}
+.cta-section .section-label { justify-content: center; }
+.cta-section .section-title { margin: 0 auto 20px; text-align: center; max-width: 100%; }
+.cta-sub {
+  font-size: 1rem; color: var(--muted); font-weight: 300;
+  max-width: 440px; margin: 0 auto 48px;
+  line-height: 1.75;
+}
+.cta-buttons {
+  display: flex; gap: 16px; justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ── Footer ── */
+footer {
+  padding: 50px 60px;
+  background: var(--ink);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 20px;
+}
+.footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem; font-weight: 900;
+  color: var(--gold2);
+}
+.footer-meta {
+  font-size: 0.78rem; color: var(--faint);
+  letter-spacing: 0.06em;
+}
+.suits {
+  font-size: 1.4rem; letter-spacing: 0.2em;
+  color: var(--gold);
+  opacity: 0.4;
+}
+
+/* ── Scroll Animations ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s cubic-bezier(0.4,0,0.2,1), transform 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+.reveal.visible {
+  opacity: 1; transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.35s; }
+.reveal-delay-4 { transition-delay: 0.5s; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  nav { padding: 18px 28px; }
+  .nav-links { display: none; }
+  .hero { grid-template-columns: 1fr; padding: 100px 28px 60px; gap: 40px; }
+  .hero-visual { height: 320px; }
+  .features { padding: 0 28px 80px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .tools { padding: 80px 28px; }
+  .tools-grid { grid-template-columns: 1fr; }
+  .tool-card.featured { grid-column: auto; grid-template-columns: 1fr; }
+  .constraints-section { padding: 80px 28px; }
+  .constraints-inner { grid-template-columns: 1fr; gap: 40px; }
+  .stats { grid-template-columns: repeat(2, 1fr); padding: 50px 28px; }
+  .quote-section { padding: 80px 28px; }
+  .cta-section { padding: 80px 28px; }
+  footer { padding: 40px 28px; }
+  .divider { padding: 0 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">DokoSuite</a>
+  <div class="nav-links">
+    <a href="#features">Funktionen</a>
+    <a href="#tools">Werkzeuge</a>
+    <a href="#constraints">Vorgaben</a>
+    <a href="#cta">Jetzt starten</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-eyebrow">Das Doppelkopf Trainings-System</div>
+    <h1>Meistere<br/><em>das Spiel.</em></h1>
+    <p class="hero-sub">
+      DokoSuite ist die professionelle All-in-One-Plattform für Spieler und Trainer — zum Erstellen, Analysieren und Visualisieren jeder Doppelkopf-Situation.
+    </p>
+    <div class="hero-cta">
+      <a href="#tools" class="btn-primary">Werkzeuge entdecken ↓</a>
+      <a href="#features" class="btn-ghost">Alle Funktionen</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="card-stack">
+      <div class="playing-card card-1">
+        <span class="card-suit">♥</span>
+        <span class="card-rank">D</span>
+        <span class="card-suit card-suit-bottom">♥</span>
+      </div>
+      <div class="playing-card card-2">
+        <span class="card-suit">♠</span>
+        <span class="card-rank">A</span>
+        <span class="card-suit card-suit-bottom">♠</span>
+      </div>
+      <div class="playing-card card-3">
+        <span class="card-suit">♦</span>
+        <span class="card-rank">10</span>
+        <span class="card-suit card-suit-bottom">♦</span>
+      </div>
+      <div class="playing-card card-4">
+        <span class="card-suit">♣</span>
+        <span class="card-rank">B</span>
+        <span class="card-suit card-suit-bottom">♣</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DIVIDER -->
+<div class="divider"><span class="divider-sym">♠ ♥ ♦ ♣</span></div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-label">Was DokoSuite bietet</div>
+  <h2 class="section-title reveal">Alle Werkzeuge, die du brauchst.</h2>
+
+  <div class="features-grid">
+    <div class="feature-card reveal reveal-delay-1">
+      <span class="feature-num">01</span>
+      <span class="feature-icon">🃏</span>
+      <h3 class="feature-title">Karteneditor</h3>
+      <p class="feature-desc">Erstelle, speichere und verwalte jede erdenkliche Handkonstellation — per Drag & Drop oder automatisch generiert nach deinen Regeln.</p>
+      <div class="feature-tags">
+        <span class="tag">Drag & Drop</span>
+        <span class="tag">Sets</span>
+        <span class="tag">Filter</span>
+      </div>
+    </div>
+
+    <div class="feature-card reveal reveal-delay-2">
+      <span class="feature-num">02</span>
+      <span class="feature-icon">♠</span>
+      <h3 class="feature-title">Spieleditor</h3>
+      <p class="feature-desc">Zeichne komplette Doppelkopf-Spiele Stich für Stich auf und exportiere sie direkt für die Stichanimation. Mit Auto-Save, der nichts vergisst.</p>
+      <div class="feature-tags">
+        <span class="tag">12 Stiche</span>
+        <span class="tag">Auto-Save</span>
+        <span class="tag">Export</span>
+      </div>
+    </div>
+
+    <div class="feature-card reveal reveal-delay-3">
+      <span class="feature-num">03</span>
+      <span class="feature-icon">🎬</span>
+      <h3 class="feature-title">Stichanimation</h3>
+      <p class="feature-desc">Erlebe gespeicherte Spiele als lebendige Animation. Alle vier Spielpositionen, Stich für Stich, in deinem eigenen Tempo vor- und zurück.</p>
+      <div class="feature-tags">
+        <span class="tag">4 Spieler</span>
+        <span class="tag">Schritt-Steuerung</span>
+        <span class="tag">Visualisierung</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-item reveal">
+    <span class="stat-num">48</span>
+    <span class="stat-label">Karten im Pool</span>
+  </div>
+  <div class="stat-item reveal reveal-delay-1">
+    <span class="stat-num">12</span>
+    <span class="stat-label">Constraints-Kategorien</span>
+  </div>
+  <div class="stat-item reveal reveal-delay-2">
+    <span class="stat-num">3</span>
+    <span class="stat-label">Integrierte Werkzeuge</span>
+  </div>
+  <div class="stat-item reveal reveal-delay-3">
+    <span class="stat-num">∞</span>
+    <span class="stat-label">Mögliche Konstellationen</span>
+  </div>
+</div>
+
+<!-- TOOLS DEEP DIVE -->
+<section class="tools" id="tools">
+  <div class="tools-header">
+    <div>
+      <div class="section-label reveal">Die Werkzeuge im Detail</div>
+      <h2 class="section-title reveal reveal-delay-1">Drei Werkzeuge.<br/>Eine Sprache.</h2>
+    </div>
+    <p class="reveal reveal-delay-2">Jedes Werkzeug ist präzise auf seinen Zweck zugeschnitten — und nahtlos mit den anderen verknüpft.</p>
+  </div>
+
+  <div class="tools-grid">
+    <!-- Karteneditor featured -->
+    <div class="tool-card featured reveal">
+      <div>
+        <div class="tool-badge">🃏 Werkzeug 1</div>
+        <h3 class="tool-title">Karteneditor</h3>
+        <p class="tool-desc">Dein digitales Spieltisch-Atelier. Lege exakt die Hand hin, die du analysieren, lehren oder üben willst — oder lass dir eine regelkonform generieren.</p>
+        <ul class="tool-features">
+          <li>Hand (12 Karten) oder Stich-Modus (4 × 4 Karten)</li>
+          <li>Vollständiger Kartenpool per Drag & Drop</li>
+          <li>Speichern mit Name, Zielgruppe, Kategorie & Level</li>
+          <li>Set-Verwaltung: Hände zu Übungssets gruppieren</li>
+          <li>CSV-Import und Export für externe Verwaltung</li>
+          <li>Zoom-Steuerung & freies Whiteboard-Layout</li>
+          <li>Kartensichtbarkeit für Lehrszenarien umschalten</li>
+        </ul>
+      </div>
+      <div class="tool-visual">
+        <div>
+          <div class="mini-hand">
+            <div class="mini-card r"><span>♥</span><span>D</span></div>
+            <div class="mini-card b"><span>♠</span><span>B</span></div>
+            <div class="mini-card r"><span>♦</span><span>A</span></div>
+            <div class="mini-card b"><span>♣</span><span>D</span></div>
+            <div class="mini-card r"><span>♥</span><span>10</span></div>
+            <div class="mini-card g"><span>♦</span><span>A</span></div>
+            <div class="mini-card b"><span>♠</span><span>A</span></div>
+            <div class="mini-card r"><span>♥</span><span>K</span></div>
+            <div class="mini-card b"><span>♣</span><span>10</span></div>
+            <div class="mini-card r"><span>♦</span><span>K</span></div>
+            <div class="mini-card b"><span>♠</span><span>9</span></div>
+            <div class="mini-card r"><span>♥</span><span>9</span></div>
+          </div>
+          <p style="text-align:center;margin-top:16px;font-size:0.72rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;">Hand · 12 Karten</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spieleditor -->
+    <div class="tool-card reveal reveal-delay-1">
+      <div class="tool-badge">♠ Werkzeug 2</div>
+      <h3 class="tool-title">Spieleditor</h3>
+      <p class="tool-desc">Das Analysebrett für das vollständige Spiel. 12 Stiche, 4 Spieler — jede Karte manuell setzen, jede Entscheidung nachvollziehen.</p>
+      <ul class="tool-features">
+        <li>Vollständiges Spiel Stich für Stich aufzeichnen</li>
+        <li>Automatischer Speicher — keine Arbeit verloren</li>
+        <li>Gespeicherte Spiele laden und weiterbearbeiten</li>
+        <li>Export als Animations-Datei für Werkzeug 3</li>
+        <li>Hand direkt in den Karteneditor übertragen</li>
+      </ul>
+    </div>
+
+    <!-- Stichanimation -->
+    <div class="tool-card reveal reveal-delay-2">
+      <div class="tool-badge">🎬 Werkzeug 3</div>
+      <h3 class="tool-title">Stichanimation</h3>
+      <p class="tool-desc">Karten werden lebendig. Exportierte Spiele als visuelles Erlebnis — Stich für Stich, in eigenem Tempo.</p>
+      <ul class="tool-features">
+        <li>Vier Spielpositionen: Süd, West, Nord, Ost</li>
+        <li>Schritt-für-Schritt vor und zurück navigieren</li>
+        <li>Perfekt für Spielabend-Analysen und Vereinstraining</li>
+        <li>Nahtloser Import aus dem Spieleditor</li>
+      </ul>
+      <div style="margin-top:28px;">
+        <div class="anim-visual">
+          <div class="connector conn-h"></div>
+          <div class="connector conn-v"></div>
+          <div class="player-dot north">Nord</div>
+          <div class="player-dot south">Süd</div>
+          <div class="player-dot west">West</div>
+          <div class="player-dot east">Ost</div>
+          <div class="center-table">♦</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONSTRAINTS SHOWCASE -->
+<section class="constraints-section" id="constraints">
+  <div class="constraints-inner">
+    <div>
+      <div class="section-label reveal">Zufallsgenerator</div>
+      <h2 class="section-title reveal reveal-delay-1">Jede Hand nach<br/><em>deinen Regeln.</em></h2>
+      <p class="reveal reveal-delay-2" style="color:var(--muted);font-size:0.95rem;font-weight:300;line-height:1.8;margin-bottom:28px;">
+        Das mächtige Constraint-System lässt dich die Grenzen definieren — DokoSuite generiert die passende Hand. Seed-basiert für reproduzierbare Trainingsreihen. Mehrfach-Generierung für ganze Übungssets auf Knopfdruck.
+      </p>
+      <ul class="tool-features reveal reveal-delay-3">
+        <li>Trümpfe, Damen, Buben, Dullen, Füchse, Asse konfigurieren</li>
+        <li>Punkte, Fehlkarten und Farbverteilung steuern</li>
+        <li>Seed-basierte Generierung für reproduzierbare Hände</li>
+        <li>Vorgaben speichern, benennen und jederzeit laden</li>
+        <li>Bulk-Generierung: mehrere Hände in einem Schritt</li>
+      </ul>
+    </div>
+
+    <div class="reveal reveal-delay-2">
+      <div class="constraint-ui">
+        <div class="cui-title">⚙ Vorgaben-Konfiguration</div>
+        <div class="cui-row"><span>Trümpfe</span><span class="cui-val">min</span><span class="cui-val">4</span></div>
+        <div class="cui-row"><span>Damen</span><span class="cui-val">min</span><span class="cui-val">1</span></div>
+        <div class="cui-row"><span>Dullen (♥ 10)</span><span class="cui-val">genau</span><span class="cui-val">2</span></div>
+        <div class="cui-row"><span>Füchse (♦ A)</span><span class="cui-val">min</span><span class="cui-val">1</span></div>
+        <div class="cui-row"><span>Punkte</span><span class="cui-val">min</span><span class="cui-val">30</span></div>
+        <div class="cui-row"><span>Fehlkarten</span><span class="cui-val">max</span><span class="cui-val">5</span></div>
+        <div class="seed-bar">
+          <span>Seed</span>
+          <span>DOKO-2024-∗∗∗∗</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section class="quote-section">
+  <blockquote class="reveal">
+    <p>„Wer eine Hand verstehen will, muss sie in die Hand nehmen."</p>
+    <cite>— DokoSuite Philosophie</cite>
+  </blockquote>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="section-label reveal">Bereit?</div>
+  <h2 class="section-title reveal reveal-delay-1">Lern. Analysiere.<br/><em>Meistere das Spiel.</em></h2>
+  <p class="cta-sub reveal reveal-delay-2">
+    Keine Installation. Kein Account. Deine Daten bleiben bei dir. DokoSuite läuft direkt im Browser — auf dem Desktop, Tablet und überall.
+  </p>
+  <div class="cta-buttons reveal reveal-delay-3">
+        <a href="https://www.digistore24.com/product/676557" class="btn-primary">Jetzt kaufen →</a>
+    <a href="#features" class="btn-ghost">Mehr erfahren</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">DokoSuite</div>
+  <div class="suits">♠ ♥ ♦ ♣</div>
+  <div class="footer-meta">Für Spieler, Trainer und Vereine, die Doppelkopf ernst nehmen.</div>
+</footer>
+
+<script>
+// Scroll-reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(el => {
+    if (el.isIntersecting) {
+      el.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Parallax tilt on hero cards
+const stack = document.querySelector('.card-stack');
+if (stack) {
+  document.addEventListener('mousemove', e => {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    const dx = (e.clientX - cx) / cx;
+    const dy = (e.clientY - cy) / cy;
+    stack.style.transform = `perspective(800px) rotateY(${dx * 6}deg) rotateX(${-dy * 4}deg)`;
+  });
+  document.addEventListener('mouseleave', () => {
+    stack.style.transform = '';
+  });
+}
+</script>
+</body>
+</html>
