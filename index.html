@@ -81,7 +81,6 @@ nav {
   gap: 60px;
 }
 
-/* felt table radial glow */
 .hero::before {
   content: '';
   position: absolute; inset: 0;
@@ -234,9 +233,7 @@ nav {
   50%      { transform: rotate(22deg) translate(110px, 58px); }
 }
 
-.card-suit {
-  font-size: 2rem; line-height: 1;
-}
+.card-suit { font-size: 2rem; line-height: 1; }
 .card-rank {
   font-family: 'Playfair Display', serif;
   font-size: 2.8rem; font-weight: 900;
@@ -254,7 +251,6 @@ nav {
 .card-4 .card-suit  { color: var(--gold2); }
 .card-4 .card-rank  { color: var(--gold); }
 
-/* decorative circuit lines on cards */
 .playing-card::after {
   content: '';
   position: absolute; inset: 8px;
@@ -263,7 +259,6 @@ nav {
   pointer-events: none;
 }
 
-/* ambient glow behind cards */
 .hero-visual::before {
   content: '';
   position: absolute;
@@ -273,7 +268,14 @@ nav {
   pointer-events: none;
 }
 
-/* ── Divider ── */
+/* ── Section Divider (feine Linie) ── */
+.section-line {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, transparent 0%, rgba(201,168,76,0.25) 20%, rgba(201,168,76,0.35) 50%, rgba(201,168,76,0.25) 80%, transparent 100%);
+}
+
+/* ── Divider (ornamental) ── */
 .divider {
   display: flex; align-items: center; gap: 24px;
   padding: 0 60px;
@@ -320,7 +322,7 @@ nav {
 
 .features-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 2px;
   border: 1px solid var(--border);
   border-radius: 2px;
@@ -387,6 +389,11 @@ nav {
   color: var(--gold);
   background: var(--gold-dim);
 }
+.tag.new {
+  border-color: rgba(201,168,76,0.55);
+  background: rgba(201,168,76,0.28);
+  color: var(--gold2);
+}
 
 /* ── Deep Dive / Tool Details ── */
 .tools {
@@ -448,6 +455,21 @@ nav {
   grid-column: 1 / -1;
   display: grid; grid-template-columns: 1fr 1fr;
   gap: 50px; align-items: center;
+}
+.tool-card.new-feature {
+  border-color: rgba(201,168,76,0.35);
+  background: rgba(10,8,20,0.85);
+}
+.tool-card.new-feature::after {
+  content: 'NEU';
+  position: absolute; top: 20px; right: 20px;
+  font-size: 0.62rem; font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--gold2);
+  background: rgba(201,168,76,0.15);
+  border: 1px solid rgba(201,168,76,0.4);
+  border-radius: 2px;
+  padding: 3px 9px;
 }
 
 .tool-badge {
@@ -527,22 +549,6 @@ nav {
   50%      { transform: translateY(-3px); }
 }
 
-/* stich visual */
-.stich-visual {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(4, 1fr);
-  gap: 5px;
-}
-.stich-cell {
-  width: 34px; height: 50px;
-  border-radius: 4px;
-  border: 1px solid rgba(201,168,76,0.15);
-  background: linear-gradient(145deg, #151c1d, #0a1010);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1rem;
-}
-
 /* animation visual */
 .anim-visual {
   position: relative;
@@ -574,14 +580,47 @@ nav {
   display: flex; align-items: center; justify-content: center;
   font-size: 1.5rem;
 }
-.connector {
-  position: absolute;
+.connector { position: absolute; }
+.conn-h {
+  top: 50%; left: 0; right: 0; height: 1px;
   background: linear-gradient(90deg, transparent, rgba(201,168,76,0.3), transparent);
-  height: 1px;
 }
-.conn-h { top: 50%; left: 0; right: 0; }
-.conn-v { left: 50%; top: 0; bottom: 0; width: 1px; height: 100%;
-  background: linear-gradient(180deg, transparent, rgba(201,168,76,0.3), transparent); }
+.conn-v {
+  left: 50%; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(201,168,76,0.3), transparent);
+}
+
+/* probability visual */
+.prob-visual {
+  display: flex; flex-direction: column; gap: 10px;
+  width: 100%; max-width: 260px;
+}
+.prob-row {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.75rem; color: var(--muted);
+}
+.prob-label { width: 80px; text-align: right; flex-shrink: 0; }
+.prob-bar-bg {
+  flex: 1; height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px; overflow: hidden;
+}
+.prob-bar-fill {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--gold), var(--gold2));
+  animation: barGrow 1.8s cubic-bezier(0.4,0,0.2,1) both;
+  transform-origin: left;
+}
+@keyframes barGrow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.prob-val { width: 38px; font-weight: 600; color: var(--gold2); font-size: 0.78rem; }
+.prob-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.88rem; color: var(--gold);
+  margin-bottom: 4px; letter-spacing: 0.06em;
+}
 
 /* ── Constraints Showcase ── */
 .constraints-section {
@@ -819,7 +858,7 @@ footer {
     <div class="hero-eyebrow">Das Doppelkopf Trainings-System</div>
     <h1>Meistere<br/><em>das Spiel.</em></h1>
     <p class="hero-sub">
-      DokoSuite ist die professionelle All-in-One-Plattform für Spieler und Trainer — zum Erstellen, Analysieren und Visualisieren jeder Doppelkopf-Situation.
+      DokoSuite ist die professionelle All-in-One-Plattform für Spieler und Trainer — zum Erstellen, Analysieren, Visualisieren und Berechnen jeder Doppelkopf-Situation.
     </p>
     <div class="hero-cta">
       <a href="#tools" class="btn-primary">Werkzeuge entdecken ↓</a>
@@ -866,10 +905,11 @@ footer {
       <span class="feature-num">01</span>
       <span class="feature-icon">🃏</span>
       <h3 class="feature-title">Karteneditor</h3>
-      <p class="feature-desc">Erstelle, speichere und verwalte jede erdenkliche Handkonstellation — per Drag & Drop oder automatisch generiert nach deinen Regeln.</p>
+      <p class="feature-desc">Erstelle, speichere und verwalte jede erdenkliche Handkonstellation — per Drag & Drop. Übungssets organisieren, Hände laden und mit Zoom-Steuerung komfortabel analysieren.</p>
       <div class="feature-tags">
         <span class="tag">Drag & Drop</span>
         <span class="tag">Sets</span>
+        <span class="tag">Zoom</span>
         <span class="tag">Filter</span>
       </div>
     </div>
@@ -897,8 +937,23 @@ footer {
         <span class="tag">Visualisierung</span>
       </div>
     </div>
+
+    <div class="feature-card reveal reveal-delay-4">
+      <span class="feature-num">04</span>
+      <span class="feature-icon">🎲</span>
+      <h3 class="feature-title">Wahrscheinlichkeitsrechner</h3>
+      <p class="feature-desc">Berechne exakt, wie wahrscheinlich eine Kartenverteilung ist — Single-Sitzer, Partner-Mithalten, Trumpfkonzentration und mehr. Mathematisch präzise auf Knopfdruck.</p>
+      <div class="feature-tags">
+        <span class="tag new">Neu</span>
+        <span class="tag">5 Szenarien</span>
+        <span class="tag">Hypergeometrisch</span>
+      </div>
+    </div>
   </div>
 </section>
+
+<!-- TRENNLINIE -->
+<div class="section-line"></div>
 
 <!-- STATS -->
 <div class="stats">
@@ -911,7 +966,7 @@ footer {
     <span class="stat-label">Constraints-Kategorien</span>
   </div>
   <div class="stat-item reveal reveal-delay-2">
-    <span class="stat-num">3</span>
+    <span class="stat-num">4</span>
     <span class="stat-label">Integrierte Werkzeuge</span>
   </div>
   <div class="stat-item reveal reveal-delay-3">
@@ -920,12 +975,15 @@ footer {
   </div>
 </div>
 
+<!-- TRENNLINIE -->
+<div class="section-line"></div>
+
 <!-- TOOLS DEEP DIVE -->
 <section class="tools" id="tools">
   <div class="tools-header">
     <div>
       <div class="section-label reveal">Die Werkzeuge im Detail</div>
-      <h2 class="section-title reveal reveal-delay-1">Drei Werkzeuge.<br/>Eine Sprache.</h2>
+      <h2 class="section-title reveal reveal-delay-1">Vier Werkzeuge.<br/>Eine Sprache.</h2>
     </div>
     <p class="reveal reveal-delay-2">Jedes Werkzeug ist präzise auf seinen Zweck zugeschnitten — und nahtlos mit den anderen verknüpft.</p>
   </div>
@@ -941,7 +999,7 @@ footer {
           <li>Hand (12 Karten) oder Stich-Modus (4 × 4 Karten)</li>
           <li>Vollständiger Kartenpool per Drag & Drop</li>
           <li>Speichern mit Name, Zielgruppe, Kategorie & Level</li>
-          <li>Set-Verwaltung: Hände zu Übungssets gruppieren</li>
+          <li>Verbesserte Set-Verwaltung: Hände flexibel gruppieren, sortieren und laden</li>
           <li>CSV-Import und Export für externe Verwaltung</li>
           <li>Zoom-Steuerung & freies Whiteboard-Layout</li>
           <li>Kartensichtbarkeit für Lehrszenarien umschalten</li>
@@ -1005,8 +1063,50 @@ footer {
         </div>
       </div>
     </div>
+
+    <!-- Wahrscheinlichkeitsrechner NEU -->
+    <div class="tool-card new-feature reveal reveal-delay-3">
+      <div class="tool-badge">🎲 Werkzeug 4</div>
+      <h3 class="tool-title">Wahrscheinlichkeits&shy;rechner</h3>
+      <p class="tool-desc">Schluss mit Bauchgefühl. Berechne auf mathematischer Basis, wie wahrscheinlich eine Kartenverteilung wirklich ist — für jede Spielsituation.</p>
+      <ul class="tool-features">
+        <li>Single-Sitzer: sitzt die Kreuz Dame allein auf einer Hand?</li>
+        <li>Partner-Mithalten: hat mein Partner die Herz 10?</li>
+        <li>Trumpfkonzentration: droht ein Stich-Monopol?</li>
+        <li>Trumpfverteilung: vollständige Wahrscheinlichkeitstabelle</li>
+        <li>Allgemein: freie hypergeometrische Berechnung</li>
+      </ul>
+      <div style="margin-top:28px;">
+        <div class="prob-visual">
+          <div class="prob-title">Trumpfverteilung · 3 Gegner</div>
+          <div class="prob-row">
+            <span class="prob-label">0–2 Trumpf</span>
+            <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:18%;animation-delay:0.2s"></div></div>
+            <span class="prob-val">18 %</span>
+          </div>
+          <div class="prob-row">
+            <span class="prob-label">3–5 Trumpf</span>
+            <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:54%;animation-delay:0.4s"></div></div>
+            <span class="prob-val">54 %</span>
+          </div>
+          <div class="prob-row">
+            <span class="prob-label">6–8 Trumpf</span>
+            <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:24%;animation-delay:0.6s"></div></div>
+            <span class="prob-val">24 %</span>
+          </div>
+          <div class="prob-row">
+            <span class="prob-label">9+ Trumpf</span>
+            <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:4%;animation-delay:0.8s"></div></div>
+            <span class="prob-val">4 %</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
+
+<!-- TRENNLINIE -->
+<div class="section-line"></div>
 
 <!-- CONSTRAINTS SHOWCASE -->
 <section class="constraints-section" id="constraints">
@@ -1044,6 +1144,9 @@ footer {
   </div>
 </section>
 
+<!-- TRENNLINIE -->
+<div class="section-line"></div>
+
 <!-- QUOTE -->
 <section class="quote-section">
   <blockquote class="reveal">
@@ -1052,15 +1155,18 @@ footer {
   </blockquote>
 </section>
 
+<!-- TRENNLINIE -->
+<div class="section-line"></div>
+
 <!-- CTA -->
 <section class="cta-section" id="cta">
   <div class="section-label reveal">Bereit?</div>
   <h2 class="section-title reveal reveal-delay-1">Lern. Analysiere.<br/><em>Meistere das Spiel.</em></h2>
   <p class="cta-sub reveal reveal-delay-2">
-    Keine Installation. Kein Account. Deine Daten bleiben bei dir. DokoSuite läuft direkt im Browser — auf dem Desktop, Tablet und überall.
+    Keine Installation. Kein Account. Deine Daten bleiben bei dir — und lassen sich jederzeit sichern und auf neue Versionen übertragen. DokoSuite läuft direkt im Browser — auf dem Desktop, Tablet und überall.
   </p>
   <div class="cta-buttons reveal reveal-delay-3">
-        <a href="https://www.digistore24.com/product/677287" class="btn-primary">Jetzt kaufen →</a>
+    <a href="https://www.digistore24.com/product/677287" class="btn-primary">Jetzt kaufen →</a>
     <a href="#features" class="btn-ghost">Mehr erfahren</a>
   </div>
 </section>
